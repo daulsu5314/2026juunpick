@@ -1,0 +1,10 @@
+{
+  "name": "jjuni-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "check": "node scripts/check.mjs",
+    "dates": "node scripts/dates.mjs"
+  }
+}
