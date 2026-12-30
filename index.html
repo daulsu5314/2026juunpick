@@ -21,11 +21,12 @@
 <p id="local-note" hidden>이 파일은 인터넷에 올려야 작동해요. 바로 써 보려면 함께 받은 '쭈니결산 바로열기.html'을 열어 주세요.</p>
 <script>if (location.protocol === 'file:') document.getElementById('local-note').hidden = false;</script>
 <main>
-  <header>
-    <div><h1><img src="assets/profile.png" alt=""><span><span class="year">2026</span>쭈니결산</span></h1><p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p></div>
+  <header class="top">
+    <p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p>
     <div class="head-actions"><button type="button" class="reset" id="reset">처음부터</button><button type="button" class="reset share">공유하기</button><button type="button" class="reset solid save">PNG로 저장</button></div>
   </header>
   <div class="monitor">
+    <div class="wall"><h1><span><span class="year">2026</span> 쭈니결산</span></h1></div>
     <article class="screen" id="desk" aria-label="쭈니결산 레트로 데스크톱">
       <div class="icons" id="icons"></div>
       <section class="window photo" data-window="photo">
@@ -45,9 +46,9 @@
         </div>
       </section>
       <section class="window profile" data-window="profile">
-        <div class="titlebar"><img class="mini" src="assets/profile.png" alt=""><span class="label">내 결산</span><span class="btns"><button class="win-button" type="button" aria-label="내 결산 창 최소화">–</button><button class="win-button close" type="button" aria-label="내 결산 창 지우기">×</button></span></div>
+        <div class="titlebar"><img class="mini smooth" src="assets/profile.png" alt=""><span class="label">내 결산</span><span class="btns"><button class="win-button" type="button" aria-label="내 결산 창 최소화">–</button><button class="win-button close" type="button" aria-label="내 결산 창 지우기">×</button></span></div>
         <div class="body">
-          <div class="who"><img src="assets/profile.png" alt=""><div class="details"><label for="nickname">닉네임:</label><input id="nickname" maxlength="14" placeholder="입력" autocomplete="off"></div></div>
+          <div class="who"><img class="smooth" src="assets/profile.png" alt=""><div class="details"><label for="nickname">닉네임:</label><input id="nickname" maxlength="14" placeholder="입력" autocomplete="off"></div></div>
         </div>
       </section>
       <section class="window files" data-window="files">

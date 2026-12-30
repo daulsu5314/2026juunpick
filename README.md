@@ -20,7 +20,7 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 | 최애 개인 릴스 | JUUN.ZIP의 2026년 쇼츠 중 SOLO |
 | 최애 유닛&단체 릴스 | JUUN.ZIP의 2026년 쇼츠 중 UNIT, GROUP |
 | 최애 직캠, 자컨, 비하인드, 노래 | `data/extra.json` |
-| 최애 위버스 댓글 | `data/extra.json`의 `"category": "message"`, 방문자 직접 입력 |
+| 최애 위버스 댓글 | `data/comments.json` (위버스 댓글 탭 전체), 방문자 직접 입력 |
 
 - JUUN.ZIP에 새 콘텐츠를 올리면 이 사이트에도 바로 나타납니다.
 - 두 사진 부문을 나누려면 `data/categories.json`의 `match`에 `"not": ["해시태그"]`를 더합니다.
@@ -36,7 +36,7 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 ```
 
 - `group`은 선택창의 묶음 제목입니다. 순서는 `data/categories.json`의 `groups`를 따릅니다.
-- 위버스 댓글: `{ "category": "message", "title": "", "text": "주은이 댓글", "ask": "팬 글", "date": "2026-03-16", "source": "위버스", "link": "출처 주소", "hashtags": [] }`
+- 위버스 댓글 갱신: 위버스 댓글 탭을 전체 복사해 txt로 저장하고 `python3 scripts/comments.py 복사한글.txt 2026`을 실행합니다. 한 개만 더할 때는 `data/extra.json`에 `{ "category": "message", "title": "", "text": "주은이 댓글", "ask": "팬 글", "date": "2026-03-16", "source": "위버스", "link": "출처 주소", "hashtags": [] }`
 - 노래는 `"cover"`에 표지로 쓸 유튜브 영상 ID를 넣습니다. 예: `{ "category": "song", "title": "RUDE!", "date": "2026-02-20", "source": "싱글 RUDE!", "link": "https://...", "cover": "F7sGJVUrkjQ", "hashtags": ["RUDE!"] }`
 - 릴스는 인스타그램이 외부에서 썸네일을 쓰는 것을 막으므로 이미지 파일을 `img/`에 넣어야 합니다.
 - `npm run check`: 중복 링크와 잘못된 날짜를 찾습니다.
