@@ -186,6 +186,6 @@ $('#share').addEventListener('click', async () => {
   catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요. 이미지를 저장한 뒤 올려 주세요.'); }
 });
 $('#tweet').addEventListener('click', () => {
-  const q = new URLSearchParams({ text: '2026 쭈니결산 완성!\n#쭈니결산 #주은 #JUUN', url: location.origin + location.pathname });
+  const q = new URLSearchParams({ text: '2026 쭈니결산 완성!\n#쭈니결산 #주은 #JUUN', ...(location.protocol === 'file:' ? {} : { url: location.origin + location.pathname }) });
   window.open(`https://x.com/intent/post?${q}`, '_blank', 'noopener');
 });

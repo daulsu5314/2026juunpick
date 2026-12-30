@@ -18,9 +18,11 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
+<p id="local-note" hidden>이 파일은 인터넷에 올려야 작동해요. 바로 써 보려면 함께 받은 '쭈니결산 바로열기.html'을 열어 주세요.</p>
+<script>if (location.protocol === 'file:') document.getElementById('local-note').hidden = false;</script>
 <main>
   <header>
-    <div><h1><small>2026</small> 쭈니결산</h1><p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p></div>
+    <div><h1><img src="assets/profile.png" alt=""><span>2026 쭈니결산</span></h1><p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p></div>
     <div class="head-actions"><button type="button" class="reset" id="reset">처음부터</button><button type="button" class="reset share">공유하기</button><button type="button" class="reset solid save">PNG로 저장</button></div>
   </header>
   <div class="monitor">

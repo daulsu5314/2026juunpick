@@ -4,8 +4,8 @@
 body{margin:0;background:#e9e9e7;color:#272b32;padding:20px 12px;font-family:var(--font);font-size:14px}
 main{max-width:1060px;margin:auto}
 header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 3px 14px}
-h1{font:400 48px/1 JjuniTitle,var(--font);margin:0;letter-spacing:0;white-space:nowrap}
-h1 small,.export-head .t small{font-size:1em;color:color-mix(in srgb,var(--title-tint,var(--desktop)) 88%,#000)}
+h1{font:400 42px/1 JjuniTitle,var(--font);margin:0;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:.3em}
+h1 img,.export-head .t img{height:1em;width:auto;image-rendering:pixelated;flex:none}
 header p{font-size:13px;margin:12px 0 0;color:#626468}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -193,9 +193,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .extra{left:var(--l);top:var(--t);width:var(--w);height:var(--h)}
 .extra .pick{flex:1;border:1px solid #777}
 
-.tall .photo{left:10%;top:1.6%;width:40%;height:51.2%}
-.tall .video{left:51.5%;top:1.6%;width:46.5%;height:29.4%}
-.tall .files{left:51.5%;top:32.2%;width:46.5%;height:20.6%}
+.tall .photo{left:10.4%;top:3.4%;width:37.6%;height:45.6%}
+.tall .video{left:50.8%;top:1.8%;width:45.6%;height:28.6%}
+.tall .files{left:50.8%;top:33.2%;width:45.6%;height:20%}
 .tall .win-button{height:2.4cqw;width:2.4cqw}
 .tall .file-address{font-size:1.45cqw;height:2.6cqw}
 .tall .menubar .info{display:block;font-size:1.4cqw}
@@ -237,7 +237,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .export{position:fixed;left:-9999px;top:0;width:1600px;background:#e9e9e7;color:#272b32;font-family:var(--font);padding:34px 0 0}
 .export *{animation:none!important;transition:none!important}
 .export-head{display:flex;align-items:flex-end;justify-content:space-between;margin:0 auto 20px}
-.export-head .t{font:400 84px/1 JjuniTitle,var(--font);white-space:nowrap}
+.export-head .t{font:400 72px/1 JjuniTitle,var(--font);letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;gap:22px}
 .export-head .n{font-size:32px;font-weight:600;padding-bottom:8px;white-space:nowrap}
 .export .monitor{margin:0 auto;padding:22px;width:1504px}
 .export.is-tall{padding-top:62px}
@@ -249,14 +249,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .tall .lcd b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
 
 /* ---- 가로 화면(16:9) 배치 ---- */
-.screen:not(.tall) .photo{left:9.5%;top:2.7%;width:23.5%;height:56%}
-.screen:not(.tall) .song{left:9.5%;top:61.3%;width:23.5%;height:30.2%}
-.screen:not(.tall) .video{left:34.2%;top:2.7%;width:31%;height:47.6%}
-.screen:not(.tall) .files{left:34.2%;top:53%;width:31%;height:38.5%}
-.screen:not(.tall) .candid{left:66.4%;top:2.7%;width:15%;height:50.6%}
-.screen:not(.tall) .profile{left:82.6%;top:2.7%;width:15.9%;height:15.6%}
-.screen:not(.tall) .clips{left:82.6%;top:20.6%;width:15.9%;height:32.7%}
-.screen:not(.tall) .message{left:66.4%;top:56%;width:15%;height:35.5%}
+.screen:not(.tall) .photo{left:10.2%;top:6%;width:21.6%;height:50%}
+.screen:not(.tall) .song{left:10.2%;top:60.6%;width:21.6%;height:28.6%}
+.screen:not(.tall) .video{left:33.8%;top:3.8%;width:27.6%;height:44%}
+.screen:not(.tall) .files{left:33.8%;top:52.4%;width:27.6%;height:36.2%}
+.screen:not(.tall) .candid{left:63.6%;top:8.2%;width:14.2%;height:43.4%}
+.screen:not(.tall) .profile{left:80.2%;top:4.2%;width:16.4%;height:15.8%}
+.screen:not(.tall) .clips{left:80.2%;top:24.4%;width:16.4%;height:32%}
+.screen:not(.tall) .message{left:62.8%;top:56.6%;width:15%;height:32.2%}
 .screen:not(.tall) .taskbar{height:6.2%}
 .screen:not(.tall) .icons{top:2%;gap:0}
 .screen:not(.tall) .desktop-icon{padding:.18cqw 0;gap:.35cqw}
@@ -268,7 +268,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .screen:not(.tall) .profile .body{padding:.4cqw .6cqw}
 .screen:not(.tall) .profile .who img{width:2.7cqw;height:2.7cqw}
 .screen:not(.tall) .menubar{gap:.35cqw}
-.screen:not(.tall) .live{left:82.6%;top:56%;width:15.9%;height:35.5%}
+.screen:not(.tall) .live{left:80.2%;top:60.8%;width:16.4%;height:29.2%}
 .screen:not(.tall) .titlebar .label{font-size:1.18cqw}
 .screen:not(.tall) .win-button{width:1.6cqw;height:1.6cqw}
 
@@ -286,15 +286,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 /* ---- 세로 화면(4:5) 배치 ---- */
 .tall .menubar button,.tall .menubar .spacer{display:none}
 .tall :is(.photo,.files,.candid,.song,.live) .menubar{display:none}
-.tall .candid{left:10%;top:54%;width:27%;height:39.6%}
-.tall .clips{left:38.3%;top:54%;width:25%;height:24.4%}
-.tall .message{left:38.3%;top:79.6%;width:25%;height:14%}
-.tall .live{left:64.6%;top:54%;width:33.4%;height:17.8%}
-.tall .song{left:64.6%;top:73%;width:33.4%;height:13.2%}
-.tall .profile{left:64.6%;top:87.4%;width:33.4%;height:6.2%}
+.tall .candid{left:10.4%;top:52.2%;width:26%;height:37.6%}
+.tall .clips{left:39%;top:56.2%;width:23.6%;height:22.6%}
+.tall .message{left:39%;top:81.4%;width:23.6%;height:11.6%}
+.tall .live{left:65.2%;top:56.2%;width:31.4%;height:16.6%}
+.tall .song{left:65.2%;top:75.2%;width:31.4%;height:11.8%}
+.tall .profile{left:65.2%;top:88.6%;width:31.4%;height:5.2%}
 .tall .titlebar{touch-action:auto;cursor:default}
 .tall .win-button{height:2.2cqw;width:2.2cqw}
 .tall.editing .window{touch-action:none;cursor:grab;outline:2px dashed #fff;outline-offset:-1px}
 .tall.editing .window .btns{position:absolute;right:0;top:0;z-index:5}
 .tall.editing .win-button:not(.close){display:none}
 .tall.editing .win-button.close{pointer-events:auto;width:30px;height:30px;font-size:20px;background:#d94242;color:#fff}
+.screen:not(.tall) .song .titlebar{gap:.25cqw}
+.screen:not(.tall) .song .titlebar .label{font-size:1.06cqw;letter-spacing:-.03em}

@@ -75,4 +75,9 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 - `js/desktop.js` 창 옮기기·지우기·작업 표시줄, `js/pet.js` 쭈일리언과 하늘이, `js/slots.js` 창에 사진 넣기
 - `js/data.js` 자료 연동, `js/picker.js` 선택창, `js/crop.js` 위치 조정, `js/store.js` 자동 저장
 - `js/export.js`, `js/paint.js` 화면을 PNG로 저장
-- 글꼴: Pretendard, 제목은 Galmuri11 (모두 SIL OFL, `fonts/`에 사용 조건 포함)
+- 제목 글꼴은 Gothic A1(OFL)에서 "2026 쭈니결산" 글자만 남긴 파일입니다.
+
+## 더블클릭으로 바로 열리는 버전
+
+`python3 scripts/standalone.py "쭈니결산 바로열기.html"`로 한 파일 버전을 다시 만들 수 있습니다(esbuild 필요).
+브라우저가 다른 사이트의 사진을 저장하지 못하게 막기 때문에, 이 버전에는 사진 목록이 없고 방문자가 올린 사진만 씁니다.

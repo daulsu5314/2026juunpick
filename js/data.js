@@ -8,7 +8,9 @@ const getJSON = async url => {
   return r.json();
 };
 
-export const loadConfig = () => getJSON('data/categories.json');
+// 바로 열리는 한 파일 버전에서는 원격 자료 대신 파일 안의 자료를 씁니다.
+export const LOCAL = globalThis.JJUNI_LOCAL;
+export const loadConfig = async () => LOCAL?.config || getJSON('data/categories.json');
 
 export function youtubeId(link = '') {
   const m = String(link).match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#]*&)?v=))([\w-]{11})/);
@@ -52,6 +54,7 @@ function normalize(raw, base, year, activities) {
 
 let cache;
 export function loadItems(config) {
+  if (LOCAL) return Promise.resolve({ items: LOCAL.items, archiveFailed: false });
   cache ||= (async () => {
     const [zip, extra] = await Promise.allSettled([getJSON(ZIP + 'data.json'), getJSON('data/extra.json')]);
     const conv = (list, base) => (list || []).map(r => normalize(r, base, config.year, config.activities)).filter(Boolean);

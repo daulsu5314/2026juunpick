@@ -927,5 +927,6 @@ http://scripts.sil.org/OFL
 }
 
 
-/* 제목 글씨: Galmuri11 Bold에서 "2026 쭈니결산" 글자만 추린 파일 */
-@font-face { font-family: JjuniTitle; font-weight: 400; font-display: block; src: url(../fonts/title.woff2) format("woff2"); }
+/* 제목 글씨: Gothic A1에서 "2026 쭈니결산" 글자만 추린 파일 */
+@font-face { font-family: JjuniTitle; font-weight: 400; font-display: block; src: url(../fonts/title.woff2) format("woff2"); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: JjuniTitle; font-weight: 400; font-display: block; src: url(../fonts/title-latin.woff2) format("woff2"); unicode-range: U+0020-007E; }

@@ -112,7 +112,7 @@ dialog .msg input { max-width: 220px; margin-bottom: 16px; }
   body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   main { min-width: 0; max-width: none; }
   header { padding: 4px 8px 12px; }
-  h1 { font-size: 36px; }
+  h1 { font-size: 33px; }
   .head-actions .save, .head-actions .share { display: none; }
   .menubar button, .win-button { pointer-events: none; }
   #edit { justify-self: start; margin-bottom: 4px; }
@@ -148,3 +148,5 @@ dialog .msg input { max-width: 220px; margin-bottom: 16px; }
 .weverse .upload { grid-column: 1 / -1; }
 .weverse .upload span { max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
 .weverse form > button { justify-self: start; }
+
+#local-note { margin: 12px; padding: 12px 16px; background: #fffce0; border: 1px solid #333; font-size: 15px; }

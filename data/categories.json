@@ -2,15 +2,15 @@
   "year": 2026,
   "activities": ["RUDE!", "LemonTang", "15LOVE", "IconicHeart", "NextChapter", "Moonride", "FOCUS", "PrettyPlease", "STYLE", "TheChase"],
   "categories": [
-    {"id": "fancam", "label": "최애 직캠", "name": "최애 직캠", "type": "video", "match": {"type": "video", "keyword": ["직캠", "fancam"]}, "add": ["youtube"], "ratio": 1.778},
+    {"id": "fancam", "label": "최애 직캠", "name": "최애 직캠", "type": "video", "match": {"type": "video", "keyword": ["직캠", "fancam"]}, "add": ["youtube", "image"], "upload": "영상 화면 캡처 올리기", "ratio": 1.778},
     {"id": "selfie", "label": "최애 셀카", "name": "최애 셀카", "type": "photo", "match": {"type": "photo", "scope": ["solo"], "not": ["남찍사", "풍경"]}, "add": ["image"], "ratio": 0.75},
     {"id": "candid", "label": "최애 남찍사", "name": "최애 남찍사", "type": "photo", "match": {"type": "photo", "scope": ["solo"], "not": ["셀카", "거울셀카", "거울전신", "풍경"]}, "add": ["image"], "ratio": 0.75},
     {"id": "message", "label": "최애 위버스 댓글", "name": "최애 위버스 댓글", "type": "text", "add": ["text"]},
     {"id": "live", "label": "최애 위버스 라이브", "name": "최애 위버스 라이브", "type": "video", "icon": "live", "match": {"type": "video", "keyword": ["위버스 라이브", "위버스라이브"]}, "add": ["weverse"], "ratio": 1.778},
     {"id": "reels-solo", "label": "최애 개인 릴스", "name": "최애 개인 릴스(쇼츠)", "type": "video", "match": {"type": "video", "scope": ["solo"], "link": ["/shorts/", "instagram.com/reel"]}, "add": ["youtube", "image"], "upload": "릴스 화면 캡처 올리기", "ratio": 0.5625},
     {"id": "reels-unit", "label": "최애 유닛&단체 릴스", "name": "최애 유닛&단체 릴스(쇼츠)", "type": "video", "match": {"type": "video", "scope": ["unit", "group"], "link": ["/shorts/", "instagram.com/reel"]}, "add": ["youtube", "image"], "upload": "릴스 화면 캡처 올리기", "ratio": 0.5625},
-    {"id": "content", "label": "최애 자컨", "name": "최애 자컨", "type": "video", "match": {"type": "video", "keyword": ["자컨"]}, "add": ["youtube"], "ratio": 1.778},
-    {"id": "behind", "label": "최애 비하인드", "name": "최애 비하인드", "type": "video", "match": {"type": "video", "keyword": ["비하인드"]}, "add": ["youtube"], "ratio": 1.778},
+    {"id": "content", "label": "최애 자컨", "name": "최애 자컨", "type": "video", "match": {"type": "video", "keyword": ["자컨"]}, "add": ["youtube", "image"], "upload": "영상 화면 캡처 올리기", "ratio": 1.778},
+    {"id": "behind", "label": "최애 비하인드", "name": "최애 비하인드", "type": "video", "match": {"type": "video", "keyword": ["비하인드"]}, "add": ["youtube", "image"], "upload": "영상 화면 캡처 올리기", "ratio": 1.778},
     {"id": "song", "label": "최애 노래", "name": "최애 주은이의 목소리가 담긴 노래", "type": "video", "icon": "music", "add": ["song"], "ratio": 1.778}
   ]
 }

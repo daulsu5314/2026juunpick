@@ -1,6 +1,6 @@
 // 콘텐츠 선택창
 import { $, el, toast, closable } from './dom.js';
-import { loadItems, itemsFor, filterItems, prettyDate, youtubeId } from './data.js';
+import { LOCAL, loadItems, itemsFor, filterItems, prettyDate, youtubeId } from './data.js';
 import { thumbOf, sources, shrinkFile, defaultCrop } from './images.js';
 import { state, setPick, clearPick } from './store.js';
 
@@ -54,7 +54,7 @@ export async function openPicker(c) {
     status.textContent = 'JUUN.ZIP 자료를 불러오지 못했어요.';
     $('#retry').hidden = false;
   } else if (!all.length) {
-    status.textContent = '아직 등록된 콘텐츠가 없어요. 위에서 직접 추가할 수 있어요.';
+    status.textContent = LOCAL ? '바로열기 버전에는 사진 목록이 없어요. 위에서 가지고 있는 사진을 올려 주세요.' : '아직 등록된 콘텐츠가 없어요. 위에서 직접 추가할 수 있어요.';
   }
 }
 
@@ -129,7 +129,7 @@ function cell(item) {
       el('span', { class: 'thumb' }, img, many && el('span', { class: 'many' }, `${item.images.length}장`), now && el('span', { class: 'now' }, '선택됨')),
       el('span', { class: 'name' }, name),
       el('span', { class: 'meta' }, item.title ? meta : item.source)),
-    el('button', { type: 'button', class: 'zoom', 'aria-label': `${name} 크게 보기`, onclick: () => openViewer(item) }, icon('M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5 20 20M7 10h6M10 7v6')));
+    !!thumbOf(item) && el('button', { type: 'button', class: 'zoom', 'aria-label': `${name} 크게 보기`, onclick: () => openViewer(item) }, icon('M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5 20 20M7 10h6M10 7v6')));
 }
 
 const icon = d => {

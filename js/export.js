@@ -26,7 +26,7 @@ export async function renderPNG(desk, categories, { tall }) {
 
   const stage = el('div', { class: `export${tall ? ' is-tall' : ''}`, 'aria-hidden': 'true', style: `--desktop:${state.bg}` },
     el('div', { class: 'export-head' },
-      el('div', { class: 't' }, el('small', {}, '2026'), ' 쭈니결산'),
+      el('div', { class: 't' }, el('img', { src: 'assets/profile.png', alt: '' }), el('span', {}, '2026 쭈니결산')),
       el('div', { class: 'n' }, nick ? `${nick}의 2026` : '')),
     el('div', { class: 'monitor' }, copy));
   document.body.append(stage);
@@ -34,7 +34,7 @@ export async function renderPNG(desk, categories, { tall }) {
     const family = '"Pretendard Variable"', words = stage.textContent;
     const [failed] = await Promise.all([
       fill(copy, categories, state.picks),
-      document.fonts.load('84px JjuniTitle', '2026 쭈니결산'),
+      document.fonts.load('72px JjuniTitle', '2026 쭈니결산'),
       ...[400, 500, 600, 700, 750].map(w => document.fonts.load(`${w} 24px ${family}`, words).catch(() => {})),
       ...[...copy.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})),
     ]);
