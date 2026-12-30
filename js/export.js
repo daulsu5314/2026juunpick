@@ -7,6 +7,7 @@ import { applyLayout } from './desktop.js';
 
 export class ExportError extends Error {}
 
+// 불러오지 못한 사진이 있어도 나머지로 이미지를 만들고, 빠진 부문을 함께 돌려줍니다.
 export async function renderPNG(desk, categories, { tall }) {
   const copy = desk.cloneNode(true);
   copy.removeAttribute('id');
@@ -26,7 +27,7 @@ export async function renderPNG(desk, categories, { tall }) {
 
   const stage = el('div', { class: `export${tall ? ' is-tall' : ''}`, 'aria-hidden': 'true', style: `--desktop:${state.bg}` },
     el('div', { class: 'export-head' },
-      el('div', { class: 't' }, el('img', { src: 'assets/profile.png', alt: '' }), el('span', {}, '2026 쭈니결산')),
+      el('div', { class: 't' }, el('img', { src: 'assets/profile.png', alt: '' }), el('span', {}, el('span', { class: 'year' }, '2026'), '쭈니결산')),
       el('div', { class: 'n' }, nick ? `${nick}의 2026` : '')),
     el('div', { class: 'monitor' }, copy));
   document.body.append(stage);
@@ -34,31 +35,32 @@ export async function renderPNG(desk, categories, { tall }) {
     const family = '"Pretendard Variable"', words = stage.textContent;
     const [failed] = await Promise.all([
       fill(copy, categories, state.picks),
-      document.fonts.load('72px JjuniTitle', '2026 쭈니결산'),
-      ...[400, 500, 600, 700, 750].map(w => document.fonts.load(`${w} 24px ${family}`, words).catch(() => {})),
+      ...[300, 400, 500, 600, 700, 750, 800].map(w => document.fonts.load(`${w} 24px ${family}`, words).catch(() => {})),
       ...[...copy.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})),
     ]);
-    if (failed.length) {
-      throw new ExportError(`${failed.map(c => c.name).join(', ')} 이미지를 불러오지 못했어요. 연결을 확인하고 다시 시도하거나 다른 콘텐츠로 바꿔 주세요.`);
-    }
     fitMessage(msg, copy.clientWidth / 100);
     relayout(copy);
 
-    const canvas = document.createElement('canvas');
     const height = tall ? 2000 : Math.ceil(stage.scrollHeight + 48);
-    const scale = tall ? 1 : 2; // 가로 이미지는 글자가 작아 두 배로 그립니다 (3200px)
-    canvas.width = 1600 * scale;
-    canvas.height = height * scale;
-    const g = canvas.getContext('2d');
-    g.scale(scale, scale);
-    g.fillStyle = '#e9e9e7';
-    g.fillRect(0, 0, 1600, height);
-    paint(g, stage);
-    if (state.crt) scanlines(g, stage, copy);
-    const blob = await new Promise((ok, no) => { try { canvas.toBlob(ok, 'image/png'); } catch (e) { no(e); } })
-      .catch(() => { throw new ExportError('외부 이미지가 저장을 막고 있어요. 직접 추가한 콘텐츠를 다른 것으로 바꿔 주세요.'); });
+    // 가로 이미지는 글자가 작아 두 배(3200px)로 그리고, 기기 메모리가 부족하면 한 배로 다시 그립니다.
+    let blob;
+    for (const scale of tall ? [1] : [2, 1]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600 * scale;
+      canvas.height = height * scale;
+      const g = canvas.getContext('2d');
+      if (!g) continue;
+      g.scale(scale, scale);
+      g.fillStyle = '#e9e9e7';
+      g.fillRect(0, 0, 1600, height);
+      paint(g, stage);
+      if (state.crt) scanlines(g, stage, copy);
+      blob = await new Promise((ok, no) => { try { canvas.toBlob(ok, 'image/png'); } catch (e) { no(e); } })
+        .catch(() => { throw new ExportError('외부 이미지가 저장을 막고 있어요. 직접 추가한 콘텐츠를 다른 것으로 바꿔 주세요.'); });
+      if (blob) break;
+    }
     if (!blob) throw new ExportError('이미지를 만들지 못했어요. 다른 앱이나 탭을 닫고 다시 시도해 주세요.');
-    return new File([blob], tall ? '2026-쭈니결산.png' : '2026-쭈니결산-가로.png', { type: 'image/png' });
+    return { file: new File([blob], tall ? '2026-쭈니결산.png' : '2026-쭈니결산-가로.png', { type: 'image/png' }), failed };
   } finally { stage.remove(); }
 }
 

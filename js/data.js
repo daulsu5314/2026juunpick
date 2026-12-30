@@ -1,6 +1,7 @@
 // 콘텐츠 불러오기. JUUN.ZIP의 data.json과 data/extra.json을 한 형식으로 합칩니다.
-export const ZIP = '/zip/';
-export const YT = '/yt/';
+// 두 곳 모두 다른 사이트에서 이미지를 읽고 저장하는 것을 허용합니다 (Access-Control-Allow-Origin: *).
+export const ZIP = 'https://www.juunzip.com/';
+export const YT = 'https://i.ytimg.com/vi/';
 
 const getJSON = async url => {
   const r = await fetch(url);
@@ -8,7 +9,7 @@ const getJSON = async url => {
   return r.json();
 };
 
-// 바로 열리는 한 파일 버전에서는 원격 자료 대신 파일 안의 자료를 씁니다.
+// 바로 열리는 한 파일 버전은 설정과 추가 콘텐츠를 파일 안에 담고 있습니다.
 export const LOCAL = globalThis.JJUNI_LOCAL;
 export const loadConfig = async () => LOCAL?.config || getJSON('data/categories.json');
 
@@ -49,14 +50,15 @@ function normalize(raw, base, year, activities) {
     songs: activities.filter(a => tags.includes(a)),
     schedule: scheduleOf(title, yy),
     category: raw.category || '',
+    group: raw.group || '',
+    ask: raw.ask || '',
   };
 }
 
 let cache;
 export function loadItems(config) {
-  if (LOCAL) return Promise.resolve({ items: LOCAL.items, archiveFailed: false });
   cache ||= (async () => {
-    const [zip, extra] = await Promise.allSettled([getJSON(ZIP + 'data.json'), getJSON('data/extra.json')]);
+    const [zip, extra] = await Promise.allSettled([getJSON(ZIP + 'data.json').catch(() => getJSON('/zip/data.json')), LOCAL ? { items: LOCAL.items } : getJSON('data/extra.json')]);
     const conv = (list, base) => (list || []).map(r => normalize(r, base, config.year, config.activities)).filter(Boolean);
     const all = [
       ...conv(extra.value?.items, ''),
@@ -87,8 +89,15 @@ function matches(item, cat) {
     || (m.link || []).some(l => item.link.includes(l) || (l === '/shorts/' && item.vertical));
 }
 
+const groupRank = (cat, i) => {
+  const n = (cat.groups || []).indexOf(i.group);
+  return n < 0 ? 999 : n;
+};
+
 export function itemsFor(items, cat) {
   let list = items.filter(i => matches(i, cat));
+  // 게시물 하나에 사진이 여러 장이면 한 장씩 모두 보여 줍니다.
+  if (cat.each) list = list.flatMap(i => i.images.map((u, n) => ({ ...i, id: `img:${u}`, images: [u], thumb: n ? '' : i.thumb })));
   if (cat.mergePosts) {
     const posts = new Map();
     for (const i of list) {
@@ -104,17 +113,18 @@ export function itemsFor(items, cat) {
   const seen = new Set();
   return list
     .filter(i => !seen.has(i.id) && seen.add(i.id))
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    .sort((a, b) => groupRank(cat, a) - groupRank(cat, b) || (b.date || '').localeCompare(a.date || ''));
 }
 
-export function filterItems(list, { month, activity, query }) {
+export function filterItems(list, { month, activity, scope, query }) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.replace(/^#/, ''));
   return list.filter(i => {
     if (month && i.date.slice(5, 7) !== month) return false;
-    if (activity && !i.songs.includes(activity) && i.schedule !== activity) return false;
+    if (activity && i.group !== activity && !i.songs.includes(activity) && i.schedule !== activity) return false;
+    if (scope && i.scope !== scope) return false;
     if (!words.length) return true;
     const d = i.date.replaceAll('-', '');
-    const hay = [i.title, i.source, i.text, d, d.slice(2), i.date.replaceAll('-', '.'), ...i.tags].join(' ').toLowerCase();
+    const hay = [i.title, i.group, i.source, i.text, i.ask, d, d.slice(2), i.date.replaceAll('-', '.'), ...i.tags].join(' ').toLowerCase();
     return words.every(w => hay.includes(w));
   });
 }

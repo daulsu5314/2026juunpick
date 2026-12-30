@@ -58,6 +58,7 @@ export async function fill(root, categories, picks) {
     try {
       const src = await loadPick(p.item, p.index);
       if (btn.dataset.key !== key) return;
+      img.crossOrigin = 'anonymous';
       if (img.src !== src.src) img.src = src.src;
       await img.decode().catch(() => {});
       shape.set(img, { w: src.naturalWidth, h: src.naturalHeight, crop: p.crop });

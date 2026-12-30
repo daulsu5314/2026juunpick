@@ -143,40 +143,40 @@ $('#erase-ok').addEventListener('click', () => { reset(); arrange(); erase.close
 // 저장·공유
 const result = $('#result');
 closable(result);
-let file, url;
+let file;
+const dataURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 async function make(tall) {
-  file = await renderPNG(desk, live(), { tall });
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(file);
-  $('#result-img').src = url;
+  const made = await renderPNG(desk, live(), { tall });
+  file = made.file;
+  $('#result-img').src = await dataURL(file); // 앱 안 브라우저에서도 길게 눌러 저장할 수 있게
   $('#share').hidden = !canShareFile(file);
+  $('#result-lost').hidden = !made.failed.length;
+  $('#result-lost').textContent = made.failed.length ? `${made.failed.map(c => c.label).join(', ')} 사진은 불러오지 못해 빈칸으로 두었어요. 연결을 확인하고 다시 저장해 보세요.` : '';
 }
 const explain = e => {
   toast(e instanceof ExportError ? e.message : '이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
   if (!(e instanceof ExportError)) console.error(e);
 };
-const emptyOnes = () => live().filter(c => !state.picks[c.id]);
-async function busy(run) {
-  if (emptyOnes().length === live().length) { toast('먼저 창을 눌러 올해의 주은이를 채워 주세요'); return; }
+const HOLD = matchMedia('(pointer: coarse)').matches ? '이미지를 길게 눌러' : '이미지를 오른쪽 클릭해';
+// PNG로 저장은 지금 보이는 모양(PC는 가로, 모바일은 세로)으로 바로 내려받고, 만든 이미지도 함께 보여 줍니다.
+async function present(saving) {
   const btns = [...document.querySelectorAll('.save, .share')];
   btns.forEach(b => { b.disabled = true; });
-  try { await run(emptyOnes()); } catch (e) { explain(e); } finally { btns.forEach(b => { b.disabled = false; }); }
-}
-// PNG로 저장: 지금 보이는 모양(PC는 가로, 모바일은 세로) 그대로 바로 내려받기
-const savePNG = () => busy(async left => {
   toast('PNG를 만들고 있어요');
-  download(await renderPNG(desk, live(), { tall: isTall() }));
-  toast((left.length ? `빈칸 ${left.length}개를 둔 채로 저장했어요.` : 'PNG로 저장했어요.')
-    + (isTall() ? ' 저장이 안 되면 공유하기에서 이미지를 길게 눌러 주세요.' : ''));
-});
-const openShare = () => busy(async left => {
-  $('#shape input').checked = true;
-  await make(true);
-  $('#result-note').textContent = left.length
-    ? `아직 ${left.map(c => c.label).join(', ')} 칸이 비어 있어요. 이대로 공유하거나 닫고 마저 채울 수 있어요.`
-    : '저장이 되지 않으면 이미지를 길게 눌러 저장하세요.';
-  result.showModal();
-});
+  try {
+    const tall = !saving || isTall();
+    $(`#shape input[value=${tall ? 'tall' : 'wide'}]`).checked = true;
+    await make(tall);
+    $('#result-title').textContent = saving ? 'PNG로 저장' : '쭈니결산 공유하기';
+    $('#result-note').textContent = saving
+      ? `다운로드 폴더에 저장했어요. 파일이 없으면 ${HOLD} 저장하세요.`
+      : `저장이 되지 않으면 ${HOLD} 저장하세요.`;
+    $('#toast').hidden = true;
+    if (!result.open) result.showModal();
+    if (saving) download(file);
+  } catch (e) { explain(e); } finally { btns.forEach(b => { b.disabled = false; }); }
+}
+const savePNG = () => present(true), openShare = () => present(false);
 document.querySelectorAll('.save').forEach(b => b.addEventListener('click', savePNG));
 document.querySelectorAll('.share').forEach(b => b.addEventListener('click', openShare));
 $('#shape').addEventListener('change', e => make(e.target.value === 'tall').catch(explain));

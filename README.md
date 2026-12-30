@@ -16,16 +16,15 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 
 | 부문 | 자료 |
 | --- | --- |
-| 최애 셀카 | JUUN.ZIP의 2026년 SOLO 사진. `남찍사`, `풍경` 해시태그는 제외 |
-| 최애 남찍사 | JUUN.ZIP의 2026년 SOLO 사진. `셀카`, `거울셀카`, `거울전신`, `풍경` 해시태그는 제외 |
+| 최애 셀카, 최애 남찍사 | JUUN.ZIP의 2026년 사진 전체. 게시물 속 사진을 한 장씩 모두 보여 줌 |
 | 최애 개인 릴스 | JUUN.ZIP의 2026년 쇼츠 중 SOLO |
 | 최애 유닛&단체 릴스 | JUUN.ZIP의 2026년 쇼츠 중 UNIT, GROUP |
 | 최애 직캠, 자컨, 비하인드, 노래 | `data/extra.json` |
-| 최애 위버스 댓글 | 방문자가 직접 입력 |
+| 최애 위버스 댓글 | `data/extra.json`의 `"category": "message"`, 방문자 직접 입력 |
 
 - JUUN.ZIP에 새 콘텐츠를 올리면 이 사이트에도 바로 나타납니다.
-- 사진에 `셀카` 또는 `남찍사` 해시태그를 달면 두 부문이 나뉩니다. 태그가 없는 사진은 양쪽에 모두 나옵니다.
-- 영상에 `직캠`, `자컨`, `비하인드` 해시태그를 달면 해당 부문에도 나타납니다.
+- 두 사진 부문을 나누려면 `data/categories.json`의 `match`에 `"not": ["해시태그"]`를 더합니다.
+- 영상에 `자컨`, `비하인드` 해시태그를 달면 해당 부문에도 나타납니다.
 
 ## 콘텐츠 추가
 
@@ -36,6 +35,8 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 { "category": "reels-solo", "title": "릴스 제목", "date": "2026-05-01", "source": "인스타그램", "link": "https://www.instagram.com/reel/...", "image": "/img/reels-01.jpg" }
 ```
 
+- `group`은 선택창의 묶음 제목입니다. 순서는 `data/categories.json`의 `groups`를 따릅니다.
+- 위버스 댓글: `{ "category": "message", "title": "", "text": "주은이 댓글", "ask": "팬 글", "date": "2026-03-16", "source": "위버스", "link": "출처 주소", "hashtags": [] }`
 - 노래는 `"cover"`에 표지로 쓸 유튜브 영상 ID를 넣습니다. 예: `{ "category": "song", "title": "RUDE!", "date": "2026-02-20", "source": "싱글 RUDE!", "link": "https://...", "cover": "F7sGJVUrkjQ", "hashtags": ["RUDE!"] }`
 - 릴스는 인스타그램이 외부에서 썸네일을 쓰는 것을 막으므로 이미지 파일을 `img/`에 넣어야 합니다.
 - `npm run check`: 중복 링크와 잘못된 날짜를 찾습니다.
@@ -64,10 +65,12 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 
 ## 이미지 저장과 CORS
 
-- **PNG로 저장**: 바로 내려받습니다. PC는 가로(3200px), 모바일은 세로 4:5(1600 × 2000).
-- **공유하기**: 미리보기에서 세로·가로를 고른 뒤 저장하거나 공유합니다.
+- **PNG로 저장**: 바로 내려받고 만든 이미지도 보여 줍니다. PC는 가로(3200px), 모바일은 세로 4:5(1600 × 2000).
+- **공유하기**: 세로·가로를 고른 뒤 저장하거나 공유합니다.
+- 불러오지 못한 사진은 빈칸으로 두고 저장하며, 어떤 부문인지 알려 줍니다.
 
-`vercel.json`이 `/zip/...`은 JUUN.ZIP으로, `/yt/...`는 유튜브 썸네일 서버로 중계해 같은 도메인의 이미지로 만듭니다. 다른 호스팅으로 옮기면 같은 중계 규칙이 필요합니다.
+JUUN.ZIP과 유튜브 썸네일 서버는 `Access-Control-Allow-Origin: *`를 보내므로 중계 없이 바로 받아 저장합니다.
+JUUN.ZIP의 설정이 바뀌어 막히면 `vercel.json`의 `/zip`, `/yt` 중계 경로로 자동 재시도합니다.
 
 ## 파일
 
@@ -75,9 +78,9 @@ Node 18 이상에서 `npm run dev`를 실행하고 http://localhost:3000 을 엽
 - `js/desktop.js` 창 옮기기·지우기·작업 표시줄, `js/pet.js` 쭈일리언과 하늘이, `js/slots.js` 창에 사진 넣기
 - `js/data.js` 자료 연동, `js/picker.js` 선택창, `js/crop.js` 위치 조정, `js/store.js` 자동 저장
 - `js/export.js`, `js/paint.js` 화면을 PNG로 저장
-- 제목 글꼴은 Gothic A1(OFL)에서 "2026 쭈니결산" 글자만 남긴 파일입니다.
+- 글꼴은 Pretendard(OFL)입니다.
 
 ## 더블클릭으로 바로 열리는 버전
 
 `python3 scripts/standalone.py "쭈니결산 바로열기.html"`로 한 파일 버전을 다시 만들 수 있습니다(esbuild 필요).
-브라우저가 다른 사이트의 사진을 저장하지 못하게 막기 때문에, 이 버전에는 사진 목록이 없고 방문자가 올린 사진만 씁니다.
+사이트와 같은 목록이 모두 들어 있고, 사진은 인터넷에 연결되어 있을 때 불러옵니다.

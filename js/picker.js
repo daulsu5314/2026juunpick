@@ -1,15 +1,16 @@
 // 콘텐츠 선택창
 import { $, el, toast, closable } from './dom.js';
-import { LOCAL, loadItems, itemsFor, filterItems, prettyDate, youtubeId } from './data.js';
+import { loadItems, itemsFor, filterItems, prettyDate, youtubeId } from './data.js';
 import { thumbOf, sources, shrinkFile, defaultCrop } from './images.js';
 import { state, setPick, clearPick } from './store.js';
 
 const PAGE = 30;
 const dlg = $('#picker'), grid = $('#grid'), more = $('#more'), status = $('#status');
 const view = $('#viewer');
-let config, onAdjust, cat, all = [], shown = [], count = 0, filter;
+let lastGroup = '', config, onAdjust, cat, all = [], shown = [], count = 0, filter;
 
 const save = (item, index = 0) => {
+  if (item.group && (item.songs.length || (cat.id === 'content' && item.group !== '스페셜'))) item = { ...item, title: `${item.group} ${item.title}` };
   const ok = setPick(cat.id, { item, index, crop: defaultCrop(item) });
   if (view.open) view.close();
   dlg.close();
@@ -24,13 +25,14 @@ export function initPicker(cfg, adjust) {
   new IntersectionObserver(es => { if (es[0].isIntersecting) page(); }, { root: $('#results'), rootMargin: '600px' }).observe(more);
   $('#q').addEventListener('input', e => { filter.query = e.target.value; apply(); });
   $('#activity').addEventListener('change', e => { filter.activity = e.target.value; apply(); });
+  $('#scope').addEventListener('change', e => { filter.scope = e.target.value; apply(); });
   $('#retry').addEventListener('click', () => openPicker(cat));
 }
 
 export async function openPicker(c) {
   cat = c;
   all = [];
-  filter = { month: '', activity: '', query: '' };
+  filter = { month: '', activity: '', scope: '', query: '' };
   $('#q').value = '';
   $('#picker-title').textContent = c.name;
   drawCurrent();
@@ -54,7 +56,7 @@ export async function openPicker(c) {
     status.textContent = 'JUUN.ZIP 자료를 불러오지 못했어요.';
     $('#retry').hidden = false;
   } else if (!all.length) {
-    status.textContent = LOCAL ? '바로열기 버전에는 사진 목록이 없어요. 위에서 가지고 있는 사진을 올려 주세요.' : '아직 등록된 콘텐츠가 없어요. 위에서 직접 추가할 수 있어요.';
+    status.textContent = '아직 등록된 콘텐츠가 없어요. 위에서 직접 추가할 수 있어요.';
   }
 }
 
@@ -63,7 +65,7 @@ function drawCurrent() {
   box.hidden = !p;
   if (!p) return;
   box.replaceChildren(
-    p.item.text ? el('span', { class: 'cur-text' }, p.item.text) : el('img', { src: thumbOf(p.item) || `assets/${cat.icon || 'photo'}.png`, alt: '' }),
+    p.item.text ? el('span', { class: 'cur-text' }, p.item.text) : el('img', { crossOrigin: 'anonymous', src: thumbOf(p.item) || `assets/${cat.icon || 'photo'}.png`, alt: '' }),
     el('span', { class: 'cur-name' }, '선택됨', el('b', {}, p.item.title || prettyDate(p.item.date) || p.item.source)),
     !p.item.text && !!thumbOf(p.item) && el('button', { type: 'button', onclick: () => { const c = cat; dlg.close(); onAdjust(c); } }, '위치 조정'),
     el('button', { type: 'button', onclick: () => { clearPick(cat.id); drawCurrent(); drawAdd(); apply(); } }, '비우기'),
@@ -82,30 +84,45 @@ function drawFilters() {
   }, t);
   $('#months').replaceChildren(btn('', '전체'), ...Array.from({ length: 12 }, (_, i) => btn(String(i + 1).padStart(2, '0'), `${i + 1}월`)));
 
+  $('#months').hidden = !has.size || (has.size === 1 && has.has(''));
+  const scopes = new Set(all.map(i => i.scope).filter(Boolean));
+  $('#scope').hidden = cat.type !== 'photo' || scopes.size < 2;
+  $('#scope').value = '';
+  const groups = (cat.groups || []).filter(n => all.some(i => i.group === n));
+  if (groups.length) {
+    $('#activity').hidden = false;
+    $('#activity').replaceChildren(el('option', { value: '' }, `${cat.id === 'content' ? '시리즈' : '활동'} 전체`), ...groups.map(v => el('option', { value: v }, v)));
+    return;
+  }
   const songs = config.activities.filter(a => all.some(i => i.songs.includes(a)));
   const tally = new Map();
   for (const i of all) if (i.schedule) tally.set(i.schedule, (tally.get(i.schedule) || 0) + 1);
   const schedules = [...tally].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   const group = (label, vals) => vals.length && el('optgroup', { label }, ...vals.map(v => el('option', { value: v }, v)));
   $('#activity').replaceChildren(el('option', { value: '' }, '활동 전체'), ...[group('곡·앨범', songs), group('스케줄', schedules)].filter(Boolean));
-  $('#activity').disabled = !songs.length && !schedules.length;
+  $('#activity').hidden = !songs.length && !schedules.length;
 }
 
 function apply() {
   shown = filterItems(all, filter);
   count = 0;
+  lastGroup = '';
   grid.replaceChildren();
   grid.classList.toggle('wide', cat.type === 'video' && (cat.ratio || 1) > 1);
   grid.classList.toggle('text', cat.type === 'text');
   $('#results').scrollTop = 0;
-  if (all.length) status.textContent = shown.length ? `${shown.length}개` : '조건에 맞는 콘텐츠가 없어요. 검색어나 필터를 바꿔 보세요.';
+  if (all.length) status.textContent = shown.length ? (cat.each ? `JUUN.ZIP의 ${config.year}년 사진 ${shown.length}장` : `${shown.length}개`) : '조건에 맞는 콘텐츠가 없어요. 검색어나 필터를 바꿔 보세요.';
   page();
 }
 
 function page() {
   const next = shown.slice(count, count + PAGE);
   count += next.length;
-  grid.append(...next.map(cell));
+  for (const item of next) {
+    if (item.group && item.group !== lastGroup) grid.append(el('li', { class: 'group' }, el('h3', {}, item.group, el('span', {}, `${shown.filter(i => i.group === item.group).length}개`))));
+    lastGroup = item.group;
+    grid.append(cell(item));
+  }
   more.hidden = count >= shown.length;
 }
 
@@ -115,10 +132,11 @@ function cell(item) {
   const name = item.title || prettyDate(item.date) || item.source;
   if (item.text) {
     return el('li', {}, el('button', { type: 'button', class: 'pick', 'aria-pressed': String(now), onclick: () => save(item) },
-      el('span', { class: 'say' }, item.text), el('span', { class: 'meta' }, meta)));
+      item.ask && el('span', { class: 'ask' }, item.ask), el('span', { class: 'say' }, item.text), el('span', { class: 'meta' }, prettyDate(item.date))),
+      item.link && el('a', { class: 'src', href: item.link, target: '_blank', rel: 'noopener noreferrer' }, '출처'));
   }
   const many = item.images.length > 1;
-  const img = el('img', { src: thumbOf(item), alt: '', loading: 'lazy', decoding: 'async' });
+  const img = el('img', { crossOrigin: 'anonymous', loading: 'lazy', decoding: 'async', alt: '', src: thumbOf(item) });
   img.addEventListener('error', () => img.remove());
   return el('li', {},
     el('button', {
@@ -158,8 +176,9 @@ function openViewer(item) {
       if (j === i) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
   };
+  img.crossOrigin = 'anonymous';
   strip.hidden = n < 2;
-  strip.replaceChildren(...(n > 1 ? item.images.map((u, j) => el('button', { type: 'button', 'aria-label': `${j + 1}번째 사진`, onclick: () => show(j) }, el('img', { src: u, alt: '', loading: 'lazy' }))) : []));
+  strip.replaceChildren(...(n > 1 ? item.images.map((u, j) => el('button', { type: 'button', 'aria-label': `${j + 1}번째 사진`, onclick: () => show(j) }, el('img', { crossOrigin: 'anonymous', loading: 'lazy', src: u, alt: '' }))) : []));
   $('#view-name').textContent = item.title || prettyDate(item.date) || item.source;
   $('#view-meta').textContent = [item.title && prettyDate(item.date), item.source].filter(Boolean).join(' ');
   const a = $('#view-link');
@@ -180,11 +199,12 @@ function drawAdd() {
   const box = $('#add'), kinds = cat.add || [];
   box.replaceChildren();
   box.hidden = !kinds.length;
+  if (cat.site) box.append(el('a', { class: 'site', href: cat.site.url, target: '_blank', rel: 'noopener noreferrer' }, cat.site.label));
   if (kinds.includes('text')) {
     const cur = state.picks[cat.id]?.item;
     const ta = el('textarea', { id: 'msg', rows: 4, maxLength: 200, value: cur?.text || '', placeholder: '기억에 남는 주은이의 댓글을 옮겨 적어 주세요' });
     const date = el('input', { type: 'date', id: 'msg-date', min: `${config.year}-01-01`, max: `${config.year}-12-31`, value: cur?.date || '' });
-    box.append(el('form', { class: 'msg', onsubmit: e => {
+    box.append(el('details', { class: 'weverse' }, el('summary', {}, '목록에 없는 댓글 직접 적기'), el('form', { class: 'msg own', onsubmit: e => {
       e.preventDefault();
       const text = ta.value.trim();
       if (!text) { toast('댓글 내용을 적어 주세요'); ta.focus(); return; }
@@ -192,7 +212,7 @@ function drawAdd() {
     } },
       el('label', { htmlFor: 'msg' }, '댓글 내용'), ta,
       el('label', { htmlFor: 'msg-date' }, '날짜 (선택)'), date,
-      el('button', { class: 'solid' }, '넣기')));
+      el('button', { class: 'solid' }, '넣기'))));
   }
   if (kinds.includes('song')) {
     const input = el('input', { id: 'song-name', maxLength: 40, placeholder: '목록에 없는 노래 제목 적기', 'aria-label': '노래 제목', autocomplete: 'off' });

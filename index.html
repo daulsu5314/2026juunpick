@@ -22,7 +22,7 @@
 <script>if (location.protocol === 'file:') document.getElementById('local-note').hidden = false;</script>
 <main>
   <header>
-    <div><h1><img src="assets/profile.png" alt=""><span>2026 쭈니결산</span></h1><p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p></div>
+    <div><h1><img src="assets/profile.png" alt=""><span><span class="year">2026</span>쭈니결산</span></h1><p id="lead">바탕화면의 창을 눌러 올해의 주은이를 채워보세요.</p></div>
     <div class="head-actions"><button type="button" class="reset" id="reset">처음부터</button><button type="button" class="reset share">공유하기</button><button type="button" class="reset solid save">PNG로 저장</button></div>
   </header>
   <div class="monitor">
@@ -93,6 +93,7 @@
       </section>
       <section class="window message" data-window="message">
         <div class="titlebar"><img class="mini" src="assets/chat.png" alt=""><span class="label">최애 위버스 댓글</span><span class="btns"><button class="win-button" type="button" aria-label="최애 위버스 댓글 창 최소화">–</button><button class="win-button close" type="button" aria-label="최애 위버스 댓글 창 지우기">×</button></span></div>
+        <div class="menubar"><button type="button" data-open="message">댓글 고르기</button><button type="button" data-clear="message">비우기</button></div>
         <div class="body">
           <div class="from">보낸 사람: 주은</div>
           <div class="msg sunken"><textarea id="quote" maxlength="200" aria-label="최애 위버스 댓글" placeholder="올해 가장 좋았던 주은이의 댓글"></textarea></div>
@@ -122,6 +123,7 @@
       <div class="find">
         <input type="search" id="q" placeholder="제목, 태그, 261224" aria-label="검색">
         <select id="activity" aria-label="활동명"></select>
+        <select id="scope" aria-label="솔로, 유닛, 단체"><option value="">전체</option><option value="solo">솔로</option><option value="unit">유닛</option><option value="group">단체</option></select>
       </div>
       <div id="months" role="group" aria-label="월"></div>
     </div>
@@ -165,6 +167,7 @@
     <header><h2 id="result-title">쭈니결산 공유하기</h2><button type="button" data-close aria-label="닫기">×</button></header>
     <fieldset id="shape"><legend class="sr">이미지 모양</legend><label><input type="radio" name="shape" value="tall" checked>세로 4:5</label><label><input type="radio" name="shape" value="wide">가로 (모니터 화면)</label></fieldset>
     <div class="view"><img id="result-img" alt="쭈니결산 공유하기"></div>
+    <p id="result-lost" role="alert" hidden></p>
     <p id="result-note"></p>
     <footer>
       <button type="button" id="tweet">X에 글쓰기</button>

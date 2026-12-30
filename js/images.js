@@ -1,9 +1,14 @@
-// 이미지 주소 고르기와 불러오기. 모든 원격 이미지는 같은 도메인 경로(/zip, /yt)로 받아
-// 캔버스 저장이 막히지 않습니다.
-import { YT } from './data.js';
+// 이미지 주소 고르기와 불러오기. 원격 이미지는 crossOrigin으로 받아 캔버스 저장이 막히지 않습니다.
+import { YT, ZIP } from './data.js';
 
-export function sources(item, index = 0) {
-  if (item.images?.length) return [item.images[index] || item.images[0]];
+// 바로 받지 못하면 같은 도메인 중계 경로(vercel.json)로 한 번 더 시도합니다.
+const relay = u => u.replace(ZIP, '/zip/').replace(YT, '/yt/');
+const withRelay = list => (/^http/.test(location.protocol) ? [...list, ...list.map(relay).filter(u => u.startsWith('/zip/') || u.startsWith('/yt/'))] : list);
+const direct = u => u.replace(/^\/zip\//, ZIP); // 예전에 저장한 선택
+
+export const sources = (item, index = 0) => withRelay(urls(item, index));
+function urls(item, index) {
+  if (item.images?.length) return [direct(item.images[index] || item.images[0])];
   if (!item.yt) return [];
   const f = n => `${YT}${item.yt}/${n}.jpg`;
   return item.vertical
@@ -12,9 +17,9 @@ export function sources(item, index = 0) {
 }
 
 export function thumbOf(item) {
-  if (item.thumb) return item.thumb;
+  if (item.thumb) return direct(item.thumb);
   if (item.yt) return `${YT}${item.yt}/${item.vertical ? 'hqdefault' : 'mqdefault'}.jpg`;
-  return item.images?.[0] || '';
+  return direct(item.images?.[0] || '');
 }
 
 const loaded = new Map();
@@ -22,11 +27,12 @@ function one(url) {
   if (!loaded.has(url)) {
     const p = new Promise((ok, no) => {
       const img = new Image();
-      const t = setTimeout(() => no(new Error('timeout')), 20000);
+      img.crossOrigin = 'anonymous';
+      const t = setTimeout(() => no(new Error('timeout')), 12000);
       img.onload = () => {
         clearTimeout(t);
         // 유튜브는 없는 썸네일에 120×90 회색 그림을 돌려줍니다.
-        if (url.startsWith(YT) && img.naturalWidth <= 120) no(new Error('missing')); else ok(img);
+        if (/^\/yt\/|ytimg/.test(url) && img.naturalWidth <= 120) no(new Error('missing')); else ok(img);
       };
       img.onerror = () => { clearTimeout(t); no(new Error('load')); };
       img.src = url;
