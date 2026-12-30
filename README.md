@@ -1,4 +1,4 @@
-# 2026 쭈니결산
+# 2026 with JUUN
 
 원본 디자인 `JUUNI_2026_JJUULIEN_HANEUL.html`에 자료 연동과 이미지 저장을 붙인 정적 사이트입니다. 빌드 과정이 없습니다.
 
@@ -78,7 +78,7 @@ JUUN.ZIP의 설정이 바뀌어 막히면 `vercel.json`의 `/zip`, `/yt` 중계 
 - `js/desktop.js` 창 옮기기·지우기·작업 표시줄, `js/pet.js` 쭈일리언과 하늘이, `js/slots.js` 창에 사진 넣기
 - `js/data.js` 자료 연동, `js/picker.js` 선택창, `js/crop.js` 위치 조정, `js/store.js` 자동 저장
 - `js/export.js`, `js/paint.js` 화면을 PNG로 저장
-- 글꼴은 Pretendard(OFL)입니다.
+- 글꼴은 굴림이고, 굴림이 없는 기기에서는 백묵 굴림을 씁니다. 제목만 Pretendard(OFL)입니다. 백묵 바탕, 백묵 돋음, 백묵 굴림, 백묵 헤드라인은 김정환의 등록상표입니다.
 
 ## 더블클릭으로 바로 열리는 버전
 

@@ -10,8 +10,8 @@ if (ids.size !== categories.length) bad.push('categories.json: id가 겹치는 �
 items.forEach((it, i) => {
   const at = `extra.json ${i + 1}번째 (${it.title || it.text || '제목 없음'})`;
   if (!ids.has(it.category)) bad.push(`${at}: 부문 "${it.category}"이 없습니다`);
-  if (it.date && !new RegExp(`^${year}-\\d{2}-\\d{2}$`).test(it.date)) bad.push(`${at}: 날짜는 ${year}-MM-DD 형식이어야 합니다`);
-  const key = `${it.category}|${it.cover ? it.title + it.cover : it.link || it.image || it.text}`;
+  if (it.category !== 'song' && it.date && !new RegExp(`^${year}-\\d{2}-\\d{2}$`).test(it.date)) bad.push(`${at}: 날짜는 ${year}-MM-DD 형식이어야 합니다`);
+  const key = `${it.category}|${it.text || (it.cover ? it.title + it.cover : it.link || it.image)}`;
   if (seen.has(key)) bad.push(`${at}: ${seen.get(key)}번째와 중복입니다`);
   seen.set(key, i + 1);
 });

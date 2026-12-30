@@ -10,7 +10,7 @@ const view = $('#viewer');
 let lastGroup = '', config, onAdjust, cat, all = [], shown = [], count = 0, filter;
 
 const save = (item, index = 0) => {
-  if (item.group && (item.songs.length || (cat.id === 'content' && item.group !== '스페셜'))) item = { ...item, title: `${item.group} ${item.title}` };
+  if (item.group && cat.id !== 'song' && (item.songs.length || (cat.id === 'content' && item.group !== '스페셜'))) item = { ...item, title: `${item.group} ${item.title}` };
   const ok = setPick(cat.id, { item, index, crop: defaultCrop(item) });
   if (view.open) view.close();
   dlg.close();
@@ -35,6 +35,7 @@ export async function openPicker(c) {
   filter = { month: '', activity: '', scope: '', query: '' };
   $('#q').value = '';
   $('#picker-title').textContent = c.name;
+  $('#q').placeholder = c.type === 'text' ? '댓글 검색 (예: 떡국, 261230)' : '제목, 태그, 261224';
   drawCurrent();
   drawAdd();
   $('#filters').hidden = $('#results').hidden = c.type === 'text';
@@ -47,7 +48,7 @@ export async function openPicker(c) {
   const { items, archiveFailed } = await loadItems(config);
   if (cat !== c) return;
   all = itemsFor(items, c);
-  if (c.type === 'text' && !all.length) return;
+  if (c.type === 'text' && !all.length) { $('#add details').open = true; return; }
   $('#results').hidden = false;
   $('#filters').hidden = !all.length;
   drawFilters();
@@ -84,14 +85,14 @@ function drawFilters() {
   }, t);
   $('#months').replaceChildren(btn('', '전체'), ...Array.from({ length: 12 }, (_, i) => btn(String(i + 1).padStart(2, '0'), `${i + 1}월`)));
 
-  $('#months').hidden = !has.size || (has.size === 1 && has.has(''));
+  $('#months').hidden = cat.months === false || !has.size || (has.size === 1 && has.has(''));
   const scopes = new Set(all.map(i => i.scope).filter(Boolean));
   $('#scope').hidden = cat.type !== 'photo' || scopes.size < 2;
   $('#scope').value = '';
   const groups = (cat.groups || []).filter(n => all.some(i => i.group === n));
   if (groups.length) {
     $('#activity').hidden = false;
-    $('#activity').replaceChildren(el('option', { value: '' }, `${cat.id === 'content' ? '시리즈' : '활동'} 전체`), ...groups.map(v => el('option', { value: v }, v)));
+    $('#activity').replaceChildren(el('option', { value: '' }, `${cat.id === 'content' ? '시리즈' : cat.id === 'song' ? '노래' : '활동'} 전체`), ...groups.map(v => el('option', { value: v }, v)));
     return;
   }
   const songs = config.activities.filter(a => all.some(i => i.songs.includes(a)));
@@ -111,7 +112,8 @@ function apply() {
   grid.classList.toggle('wide', cat.type === 'video' && (cat.ratio || 1) > 1);
   grid.classList.toggle('text', cat.type === 'text');
   $('#results').scrollTop = 0;
-  if (all.length) status.textContent = shown.length ? (cat.each ? `JUUN.ZIP의 ${config.year}년 사진 ${shown.length}장` : `${shown.length}개`) : '조건에 맞는 콘텐츠가 없어요. 검색어나 필터를 바꿔 보세요.';
+  if (cat.type === 'text' && shown.length) status.textContent = `주은이 댓글 ${shown.length.toLocaleString()}개`;
+  else if (all.length) status.textContent = shown.length ? (cat.each ? `JUUN.ZIP의 ${config.year}년 사진 ${shown.length}장` : `${shown.length}개`) : '조건에 맞는 콘텐츠가 없어요. 검색어나 필터를 바꿔 보세요.';
   page();
 }
 
@@ -132,19 +134,20 @@ function cell(item) {
   const name = item.title || prettyDate(item.date) || item.source;
   if (item.text) {
     return el('li', {}, el('button', { type: 'button', class: 'pick', 'aria-pressed': String(now), onclick: () => save(item) },
-      item.ask && el('span', { class: 'ask' }, item.ask), el('span', { class: 'say' }, item.text), el('span', { class: 'meta' }, prettyDate(item.date))),
+      item.ask && el('span', { class: 'ask' }, item.ask), el('span', { class: 'say' }, item.text), el('span', { class: 'meta' }, `${prettyDate(item.date)} ${item.time || ''}`)),
       item.link && el('a', { class: 'src', href: item.link, target: '_blank', rel: 'noopener noreferrer' }, '출처'));
   }
   const many = item.images.length > 1;
   const img = el('img', { crossOrigin: 'anonymous', loading: 'lazy', decoding: 'async', alt: '', src: thumbOf(item) });
   img.addEventListener('error', () => img.remove());
+  const art = thumbOf(item) ? img : el('img', { class: 'noart', src: `assets/${cat.icon || 'video'}.png`, alt: '' });
   return el('li', {},
     el('button', {
       type: 'button', class: 'pick', 'aria-pressed': String(now),
       'aria-label': `${name} ${meta} ${many ? `사진 ${item.images.length}장 중에서 고르기` : '선택'}`,
       onclick: () => (many ? openViewer(item) : save(item)),
     },
-      el('span', { class: 'thumb' }, img, many && el('span', { class: 'many' }, `${item.images.length}장`), now && el('span', { class: 'now' }, '선택됨')),
+      el('span', { class: 'thumb' }, art, many && el('span', { class: 'many' }, `${item.images.length}장`), now && el('span', { class: 'now' }, '선택됨')),
       el('span', { class: 'name' }, name),
       el('span', { class: 'meta' }, item.title ? meta : item.source)),
     !!thumbOf(item) && el('button', { type: 'button', class: 'zoom', 'aria-label': `${name} 크게 보기`, onclick: () => openViewer(item) }, icon('M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M14.5 14.5 20 20M7 10h6M10 7v6')));

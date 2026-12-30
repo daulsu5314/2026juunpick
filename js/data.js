@@ -36,10 +36,11 @@ function normalize(raw, base, year, activities) {
   const asset = p => (/^(https?:|\/)/.test(p) ? p : base + p);
   const images = (raw.images || (raw.image ? [raw.image] : [])).map(asset);
   const text = String(raw.text || '').trim();
-  if (!yt && !images.length && !text) return null;
+  const plain = raw.category === 'song' && !yt; // 표지 영상이 없는 노래
+  if (!yt && !images.length && !text && !plain) return null;
   return {
-    id: song ? `cover:${yt}:${title}` : yt ? `yt:${yt}` : images.length ? `img:${images[0]}` : `txt:${text}`,
-    type: yt || raw.type === 'video' ? 'video' : images.length ? 'photo' : 'text',
+    id: raw.id ? raw.id : plain ? `song:${title}` : song ? `cover:${yt}:${title}` : yt ? `yt:${yt}` : images.length ? `img:${images[0]}` : `txt:${text}`,
+    type: yt || plain || raw.type === 'video' ? 'video' : images.length ? 'photo' : 'text',
     title: isDateTitle(title) ? '' : title,
     date: normDate(raw.date),
     source: String(raw.source || (yt ? '유튜브' : '')),
@@ -52,18 +53,21 @@ function normalize(raw, base, year, activities) {
     category: raw.category || '',
     group: raw.group || '',
     ask: raw.ask || '',
+    time: raw.time || '',
   };
 }
 
 let cache;
 export function loadItems(config) {
   cache ||= (async () => {
-    const [zip, extra] = await Promise.allSettled([getJSON(ZIP + 'data.json').catch(() => getJSON('/zip/data.json')), LOCAL ? { items: LOCAL.items } : getJSON('data/extra.json')]);
+    const [zip, extra, comments] = await Promise.allSettled([getJSON(ZIP + 'data.json').catch(() => getJSON('/zip/data.json')), LOCAL ? { items: LOCAL.items } : getJSON('data/extra.json'),
+      LOCAL ? LOCAL.comments : getJSON('data/comments.json')]);
     const conv = (list, base) => (list || []).map(r => normalize(r, base, config.year, config.activities)).filter(Boolean);
     const all = [
       ...conv(extra.value?.items, ''),
+      ...conv((comments.value || []).map(([date, time, text, ask]) => ({ category: 'message', id: `wv:${date} ${time} ${text}|${ask}`, date, time, text, ask, source: '위버스' })), ''),
       ...conv(zip.value?.items, ZIP),
-    ].filter(i => (i.date ? i.date.startsWith(config.year + '-') : i.category));
+    ].filter(i => (i.date && i.category !== 'song' ? i.date.startsWith(config.year + '-') : i.category));
     const seen = new Set();
     const items = all.filter(i => {
       const k = `${i.category}|${i.id}`;

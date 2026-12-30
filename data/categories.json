@@ -11,6 +11,6 @@
     {"id": "reels-unit", "label": "최애 유닛&단체 릴스", "name": "최애 유닛&단체 릴스(쇼츠)", "type": "video", "match": {"type": "video", "scope": ["unit", "group"], "link": ["/shorts/", "instagram.com/reel"]}, "add": ["youtube", "image"], "upload": "릴스 화면 캡처 올리기", "ratio": 0.5625},
     {"id": "content", "label": "최애 자컨", "name": "최애 자컨", "type": "video", "match": {"type": "video", "keyword": ["자컨"]}, "add": ["youtube", "image"], "upload": "영상 화면 캡처 올리기", "ratio": 1.778, "groups": ["둘셋하투하", "Hearts Chase", "Crunchy Hearts", "스페셜"]},
     {"id": "behind", "label": "최애 비하인드", "name": "최애 비하인드", "type": "video", "match": {"type": "video", "keyword": ["비하인드"]}, "add": ["youtube", "image"], "upload": "영상 화면 캡처 올리기", "ratio": 1.778, "groups": ["주은 브이로그", "Next Chapter", "Moonride", "ICONIC HEART", "15-LOVE", "Lemon Tang", "RUDE!", "시상식·공연", "팬미팅·해외", "광고"]},
-    {"id": "song", "label": "최애 노래", "name": "최애 주은이의 목소리가 담긴 노래", "type": "video", "icon": "music", "add": ["song"], "ratio": 1.778}
+    {"id": "song", "label": "최애 노래", "name": "최애 주은이의 목소리가 담긴 노래", "type": "video", "icon": "music", "groups": ["2026년", "2025년", "일본어 버전", "리믹스"], "months": false, "add": ["song"], "ratio": 1.778}
   ]
 }

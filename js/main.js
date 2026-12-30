@@ -109,12 +109,14 @@ function refresh() {
   $('#count2').textContent = `${n} / ${max}`;
   $('#bar').max = max || 1;
   $('#bar').value = n;
+  $('.bar .by').hidden = !state.nick.trim();
+  $('.bar .by b').textContent = state.nick.trim();
   for (const i of [nick, nick2]) if (i && i.value !== state.nick) i.value = state.nick;
   const text = state.picks.message?.item.text || '';
   if (quote && quote.value !== text) quote.value = text;
   if (quote) fitMessage(quote, desk.clientWidth / 100);
   const bg = COLORS.some(c => c[1] === state.bg) ? state.bg : COLORS[0][1];
-  desk.style.setProperty('--desktop', bg);
+  desk.parentElement.style.setProperty('--desktop', bg);
   document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === bg)));
   desk.classList.toggle('no-crt', !state.crt);
   $('#crt').checked = state.crt;
@@ -182,10 +184,10 @@ document.querySelectorAll('.share').forEach(b => b.addEventListener('click', ope
 $('#shape').addEventListener('change', e => make(e.target.value === 'tall').catch(explain));
 $('#download').addEventListener('click', () => { download(file); toast('PNG로 저장했어요'); });
 $('#share').addEventListener('click', async () => {
-  try { await navigator.share({ files: [file], title: '2026 쭈니결산' }); }
+  try { await navigator.share({ files: [file], title: '2026 with JUUN' }); }
   catch (e) { if (e.name !== 'AbortError') toast('공유하지 못했어요. 이미지를 저장한 뒤 올려 주세요.'); }
 });
 $('#tweet').addEventListener('click', () => {
-  const q = new URLSearchParams({ text: '2026 쭈니결산 완성!\n#쭈니결산 #주은 #JUUN', ...(location.protocol === 'file:' ? {} : { url: location.origin + location.pathname }) });
+  const q = new URLSearchParams({ text: '2026 with JUUN 완성!\n#쭈니결산 #주은 #JUUN', ...(location.protocol === 'file:' ? {} : { url: location.origin + location.pathname }) });
   window.open(`https://x.com/intent/post?${q}`, '_blank', 'noopener');
 });

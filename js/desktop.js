@@ -99,7 +99,7 @@ function movable(w) {
 
 export function initDesktop(extra = []) {
   for (const [key, label, icon] of [...PROGRAMS.filter(p => win(p[0])), ...extra]) {
-    const img = () => el('img', { src: `assets/${icon}.png`, alt: '' });
+    const img = () => el('img', { class: icon === 'profile' ? 'smooth' : '', src: `assets/${icon}.png`, alt: '' });
     $('#icons').append(el('button', { type: 'button', class: 'desktop-icon', onclick: () => focus(win(key)) }, img(), label));
     const task = el('button', { type: 'button', class: 'bevel task', onclick: () => focus(win(key)) }, img(), el('span', { class: 'name' }, label));
     task.dataset.task = key;

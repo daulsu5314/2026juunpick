@@ -20,23 +20,22 @@ export async function renderPNG(desk, categories, { tall }) {
   copy.querySelectorAll('.menubar button, .menubar .spacer, .pet-bubble').forEach(n => n.remove());
   copy.querySelectorAll('.menubar').forEach(n => { if (!n.textContent.trim()) n.remove(); });
   copy.querySelectorAll('.empty').forEach(n => [...n.childNodes].forEach(k => k.nodeType === 3 && k.remove()));
+  const brand = document.querySelector('.brand').cloneNode(true);
   const nick = state.nick.trim();
   copy.querySelector('#nickname')?.replaceWith(el('div', { class: 'typed-name' }, nick || '\u00a0'));
   const msg = el('div', { class: 'typed' }, state.picks.message?.item.text || '');
   copy.querySelector('#quote')?.replaceWith(msg);
 
   const stage = el('div', { class: `export${tall ? ' is-tall' : ''}`, 'aria-hidden': 'true', style: `--desktop:${state.bg}` },
-    el('div', { class: 'export-head' },
-      el('div', { class: 't' }, el('img', { src: 'assets/profile.png', alt: '' }), el('span', {}, el('span', { class: 'year' }, '2026'), '쭈니결산')),
-      el('div', { class: 'n' }, nick ? `${nick}의 2026` : '')),
-    el('div', { class: 'monitor' }, copy));
+    brand, el('div', { class: 'monitor' }, copy));
   document.body.append(stage);
   try {
-    const family = '"Pretendard Variable"', words = stage.textContent;
+    const words = stage.textContent;
     const [failed] = await Promise.all([
       fill(copy, categories, state.picks),
-      ...[300, 400, 500, 600, 700, 750, 800].map(w => document.fonts.load(`${w} 24px ${family}`, words).catch(() => {})),
-      ...[...copy.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})),
+      document.fonts.load('24px JjuniGulim', words).catch(() => {}),
+      ...[300, 400, 800].map(w => document.fonts.load(`${w} 24px JjuniTitle`, '2026 with JUUN by').catch(() => {})),
+      ...[...stage.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})),
     ]);
     fitMessage(msg, copy.clientWidth / 100);
     relayout(copy);
@@ -60,7 +59,7 @@ export async function renderPNG(desk, categories, { tall }) {
       if (blob) break;
     }
     if (!blob) throw new ExportError('이미지를 만들지 못했어요. 다른 앱이나 탭을 닫고 다시 시도해 주세요.');
-    return { file: new File([blob], tall ? '2026-쭈니결산.png' : '2026-쭈니결산-가로.png', { type: 'image/png' }), failed };
+    return { file: new File([blob], tall ? '2026-with-JUUN.png' : '2026-with-JUUN-wide.png', { type: 'image/png' }), failed };
   } finally { stage.remove(); }
 }
 

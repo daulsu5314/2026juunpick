@@ -24,13 +24,19 @@ export function fitMessage(node, cqw) {
   probe.className = 'typed';
   probe.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${node.clientWidth}px;height:auto`;
   probe.textContent = text;
-  box.append(probe);
+  // 짧은 낱말이 줄 끝에서 쪼개지지 않는 크기를 고릅니다. 'ㅋㅋㅋ'처럼 긴 말은 나뉘어도 됩니다.
+  const word = document.createElement('div');
+  word.className = 'typed';
+  word.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:max-content;height:auto;white-space:pre';
+  word.textContent = text.split(/\s+/).filter(w => [...w].length <= 9).join('\n');
+  box.append(probe, word);
   let size = 1.6;
-  if (text.trim()) for (size of [3.9, 3.4, 2.9, 2.5, 2.1, 1.8, 1.6, 1.4, 1.2]) {
-    probe.style.fontSize = size * cqw + 'px';
-    if (probe.offsetHeight <= room) break;
+  if (text.trim()) for (size of [3.9, 3.4, 2.9, 2.5, 2.1, 1.8, 1.6, 1.4, 1.2, 1.05, .92, .8, .7, .62, .54]) {
+    probe.style.fontSize = word.style.fontSize = size * cqw + 'px';
+    if (probe.offsetHeight <= room && word.offsetWidth <= node.clientWidth) break;
   }
   probe.remove();
+  word.remove();
   node.style.setProperty('--msg', size + 'cqw');
 }
 

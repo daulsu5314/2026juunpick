@@ -1,13 +1,11 @@
 /* 쭈니결산 바탕화면 (원본 디자인) */
-:root{--desktop:#827b99;--shell:#c5c6c8;--dark:#56595f;--edge:#111c25;--light:#fff;--title:#284f7a;--inactive:#6f7e8e;--paper:#fff;--ink:#20242c;--font:'Pretendard Variable','Gulim','굴림','Dotum','돋움',Arial,sans-serif}
+:root{--desktop:#827b99;--shell:#c5c6c8;--dark:#56595f;--edge:#111c25;--light:#fff;--title:#284f7a;--inactive:#6f7e8e;--paper:#fff;--ink:#20242c;--font:'Gulim','굴림','JjuniGulim',Arial,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:#e9e9e7;color:#272b32;padding:20px 12px;font-family:var(--font);font-size:14px}
 main{max-width:1060px;margin:auto}
-header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 3px 14px}
-h1{font:800 46px/1 var(--font);margin:0;letter-spacing:-.07em;white-space:nowrap;display:flex;align-items:center;gap:.26em}
-.year{font-size:.6em;font-weight:300;letter-spacing:-.02em;color:#5d6167;margin-right:.36em}
-h1 img,.export-head .t img{height:1em;width:auto;image-rendering:pixelated;flex:none}
-header p{font-size:13px;margin:12px 0 0;color:#626468}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px 12px}
+.top p{font-size:14px;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .reset{background:#c9c9c7;border:2px solid;border-color:#fff #707070 #707070 #fff;padding:6px 10px;font-size:11px;white-space:nowrap}
@@ -65,7 +63,7 @@ button{cursor:pointer}
 .profile{left:79%;top:7.7%;width:18.7%;height:23.2%}
 .profile .body{padding:.75cqw;gap:.6cqw;background:#dedede;justify-content:space-between}
 .profile .who{display:flex;align-items:center;gap:.6cqw;min-width:0}
-.profile .who img{width:3.45cqw;height:3.45cqw;image-rendering:pixelated;flex:none}
+.profile .who img{width:3.45cqw;height:3.45cqw;flex:none}
 .profile .details{min-width:0;flex:1}
 .profile .details label{display:block;font-size:1.1cqw;line-height:1.1;margin-bottom:.25cqw}
 .profile input{width:100%;min-width:0;font-size:1.16cqw;padding:.36cqw .4cqw;border:2px solid;border-color:#6b6b6b white white #6b6b6b;background:white;border-radius:0}
@@ -235,16 +233,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .tall .lcd{padding:.6cqw .7cqw .5cqw;gap:.3cqw}
 
 /* 저장 이미지 */
-.export{position:fixed;left:-9999px;top:0;width:1600px;background:#e9e9e7;color:#272b32;font-family:var(--font);padding:34px 0 0}
+.export{position:fixed;left:-9999px;top:0;width:1600px;background:#e9e9e7;color:#272b32;font-family:var(--font);padding:48px 0 0}
 .export *{animation:none!important;transition:none!important}
-.export-head{display:flex;align-items:flex-end;justify-content:space-between;margin:0 auto 20px}
-.export-head .t{font:800 80px/1 var(--font);letter-spacing:-.07em;white-space:nowrap;display:flex;align-items:center;gap:22px}
-.export-head .n{font-size:32px;font-weight:600;padding-bottom:8px;white-space:nowrap}
 .export .monitor{margin:0 auto;padding:22px;width:1504px}
-.export.is-tall{padding-top:62px}
-.export.is-tall .monitor{width:1430px}
-.export.is-tall .export-head,.export .export-head{width:1504px}
-.export.is-tall .export-head{width:1430px}
+.export.is-tall{padding-top:46px}
+.export.is-tall .monitor{width:1400px}
 .export .typed-name{font-size:1.16cqw;padding:.36cqw .4cqw;border:2px solid;border-color:#6b6b6b white white #6b6b6b;background:#fff;white-space:nowrap;overflow:hidden;min-height:2.3cqw}
 .export .tall .typed-name{font-size:1.55cqw;min-height:2.9cqw}
 .tall .lcd b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
@@ -301,3 +294,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px dott
 .tall.editing .win-button.close{pointer-events:auto;width:30px;height:30px;font-size:20px;background:#d94242;color:#fff}
 .screen:not(.tall) .song .titlebar{gap:.25cqw}
 .screen:not(.tall) .song .titlebar .label{font-size:1.06cqw;letter-spacing:-.03em}
+.smooth{image-rendering:auto!important}
+
+/* 제목 창: 파란 제목줄 */
+.brand{container-type:inline-size;margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:1.4cqw;height:7.4cqw;padding:0 1.8cqw 0 1.6cqw;background:var(--title);color:#fff;border:3px solid;border-color:#f1f1f0 #6b6f75 #6b6f75 #f1f1f0;box-shadow:inset 0 0 0 2px #c5c6c8,1px 1px #8d9095}
+.bar img{width:5.2cqw;height:5.2cqw;object-fit:contain;flex:none}
+.bar h1{margin:0;flex:none;font-family:JjuniTitle,var(--font);font-size:4.2cqw;line-height:1.2;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
+.bar .year{font-weight:300;letter-spacing:-.02em}
+.bar .by{overflow:hidden;text-overflow:ellipsis;margin-left:auto;min-width:0;font-size:1.9cqw;line-height:1.3;white-space:nowrap}
+.bar .by[hidden]{display:none}
+.bar .by i{font-family:JjuniTitle,var(--font);font-style:normal;font-weight:400}
+.bar .by b{font-weight:700}
+@media (max-width:760px){
+main .bar{height:13cqw;padding:0 3cqw 0 2.4cqw;gap:2cqw}
+main .bar img{width:9.4cqw;height:9.4cqw}
+main .bar h1{font-size:7.4cqw}
+main .bar .by{font-size:3.6cqw}
+}
+.export .brand{width:1504px;margin:0 auto 20px}
+.export.is-tall .brand{width:1400px;margin-bottom:16px}
+
+/* 굴림은 글자 폭이 넓어 좁은 자리만 살짝 좁힙니다 */
+.titlebar .label{letter-spacing:-.04em;word-spacing:-.12em}
+.screen:not(.tall) :is(.message,.live) .titlebar .label{font-size:1.1cqw;letter-spacing:-.09em;word-spacing:-.22em}
+.screen:not(.tall) .song .titlebar .label{font-size:1.03cqw;letter-spacing:-.08em;word-spacing:-.2em}
+.tall .song .titlebar .label{font-size:1.5cqw;letter-spacing:-.08em;word-spacing:-.2em}
+.desktop-icon{letter-spacing:-.05em}
+.msg textarea,.msg .typed{letter-spacing:-.07em}
+.tall .desktop-icon{letter-spacing:-.08em}
